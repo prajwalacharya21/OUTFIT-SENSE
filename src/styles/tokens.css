@@ -1,0 +1,64 @@
+/* =============================================================================
+   OUTFIT SENSE — Design Tokens
+   STATUS: PROVISIONAL CANDIDATE TOKENS (DEC-003)
+   Direction: Modern Editorial Fashion Boutique (REF/PROJECT_OVERVIEW (2).md §3)
+   Warm ivory, soft beige, charcoal, and champagne gold accents.
+   Exact HEX values remain provisional until approved by the project owner.
+   ============================================================================= */
+
+:root {
+  /* Provisional Surface & Canvas Colors */
+  --os-ivory-50: #faf7f2; /* PROVISIONAL: Main light editorial canvas */
+  --os-beige-100: #f2eae0; /* PROVISIONAL: Alternate section / soft beige surface */
+  --os-sand-200: #e5ddd0; /* PROVISIONAL: Subtle hairlines and card borders */
+  --os-white: #ffffff; /* Elevated crisp card surface */
+
+  /* Provisional Ink / Text Colors (WCAG 2.2 AA verified against Ivory/Beige) */
+  --os-charcoal-900: #1f1f23; /* PROVISIONAL: Primary text & high-contrast dark surfaces */
+  --os-charcoal-700: #3c3a37; /* PROVISIONAL: Secondary headings / muted dark UI */
+  --os-stone-600: #595652; /* PROVISIONAL: Secondary body text (>= 4.5:1 on Ivory) */
+
+  /* Provisional Brand Accent Colors */
+  --os-champagne-500: #c5a46d; /* PROVISIONAL: Champagne gold accent / borders / badges */
+  --os-champagne-700: #8a6b38; /* PROVISIONAL: Accessible dark-gold text accent */
+  --os-atelier-navy: #1b263b; /* PROVISIONAL: Secondary crest accent observed in REF/LOGO.jpeg */
+
+  /* Semantic Status Colors (PROVISIONAL) */
+  --os-success: #2f6b47;
+  --os-warning: #9a631c;
+  --os-error: #a63a30;
+  --os-info: #375c78;
+
+  /* Translucent Glass Surfaces (adapted from DESIGN (1).md §9 for readability) */
+  --os-glass-light: rgba(250, 247, 242, 0.84);
+  --os-glass-border: rgba(197, 164, 109, 0.35);
+
+  /* Typography */
+  --font-display: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+  --font-sans:
+    var(--font-jakarta), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --radius-control: 0.5rem; /* 8px */
+  --radius-card: 1rem; /* 16px */
+  --radius-glass: 1.25rem; /* 20px */
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-soft: 0 12px 32px -12px rgba(31, 31, 35, 0.08);
+  --shadow-card: 0 4px 16px -4px rgba(31, 31, 35, 0.06);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-panel: 300ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-panel: 0ms;
+  }
+}

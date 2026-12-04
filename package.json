@@ -1,0 +1,47 @@
+{
+  "name": "outfit-sense",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OUTFIT SENSE — Single-brand D2C women's fashion e-commerce platform",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "lucide-react": "^0.511.0",
+    "next": "16.5.0",
+    "pg": "^8.16.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^9.27.0",
+    "eslint-config-next": "16.5.0",
+    "prettier": "^3.5.3",
+    "prisma": "7.10.1",
+    "tailwindcss": "^4.1.8",
+    "tsx": "^4.19.4",
+    "vitest": "^4.1.0"
+  }
+}
