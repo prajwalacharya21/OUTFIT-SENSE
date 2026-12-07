@@ -192,6 +192,34 @@ export async function signInWithGoogle(redirectPath = '/account/orders') {
   const redirectTo =
     typeof window !== 'undefined' ? `${window.location.origin}${safePath}` : undefined;
 
+  // Pre-check Supabase Auth provider settings so disabled OAuth stays in-app instead of raw JSON 400
+  const baseUrl = client?.supabaseUrl || import.meta.env.VITE_SUPABASE_URL?.trim();
+  const apiKey =
+    client?.supabaseKey ||
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+
+  if (baseUrl && apiKey && typeof fetch === 'function') {
+    try {
+      const res = await fetch(`${baseUrl}/auth/v1/settings`, {
+        headers: { apikey: apiKey },
+      });
+      if (res.ok) {
+        const settings = await res.json();
+        if (settings?.external && settings.external.google === false) {
+          throw new Error(
+            'Google Sign-In is not enabled in Supabase yet. Please use Email / Password or Guest Checkout, or enable Authentication → Providers → Google in Supabase Dashboard.',
+          );
+        }
+      }
+    } catch (checkErr) {
+      if (/Google Sign-In is not enabled/i.test(checkErr?.message || '')) {
+        throw checkErr;
+      }
+      // Ignore transient settings check failure and proceed with OAuth
+    }
+  }
+
   const { data, error } = await client.auth.signInWithOAuth({
     provider: 'google',
     options: {
