@@ -7,7 +7,10 @@
 d:\PROJECT\
 ├── .ai/                         # Persistent project memory (14 markdown files)
 ├── .env.example                 # Safe Vite + Supabase placeholder env vars
-├── .gitignore                   # Excludes node_modules, dist, .env*
+├── .gitignore                   # Excludes node_modules, dist, .env*, REF/*.csv, .vercel
+├── README.md                    # Executive GitHub repository documentation
+├── vercel.json                  # Vercel Vite build config & React Router SPA rewrites
+├── scripts/                     # Razorpay & GitHub/Vercel deployment PowerShell scripts
 ├── database_setup.sql           # Consolidated Supabase PostgreSQL & Storage setup SQL
 ├── checkout_system_migration.sql # Customer auth, carts, addresses, checkout RPCs, payments, refunds, webhook dedup & return_requests SQL
 ├── razorpay_payment_migration.sql # Standalone incremental Phase 4 Razorpay payment, refunds & webhook migration SQL
