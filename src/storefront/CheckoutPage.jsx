@@ -36,9 +36,11 @@ import {
   recordRazorpayPaymentFailure,
   setDefaultCustomerAddress,
   saveCustomerAddress,
+  signInWithGoogle,
   verifyRazorpayGatewayPayment,
 } from '../services/checkoutService';
 import { CheckoutStepper } from './CheckoutStepper';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { StorefrontNavbar } from './StorefrontNavbar';
 import {
   clearBuyNowItem,
@@ -128,6 +130,7 @@ export function CheckoutPage() {
   const [placingOrder, setPlacingOrder] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   const [sandboxPromptOrder, setSandboxPromptOrder] = useState(null);
+  const [googleSigningIn, setGoogleSigningIn] = useState(false);
   const submitLockRef = useRef(false);
   const pendingOnlineOrderRef = useRef(null);
   const idempotencyKeyRef = useRef(generateIdempotencyKey());
@@ -469,6 +472,18 @@ export function CheckoutPage() {
     `/checkout${isBuyNow ? '?mode=buy-now' : ''}`,
   )}`;
 
+  async function handleCheckoutGoogleSignIn() {
+    if (googleSigningIn) return;
+    setGoogleSigningIn(true);
+    setAddressFeedback('');
+    try {
+      await signInWithGoogle(`/checkout${isBuyNow ? '?mode=buy-now' : ''}`);
+    } catch (err) {
+      setAddressFeedback(err.message || 'Unable to start Google Sign-In.');
+      setGoogleSigningIn(false);
+    }
+  }
+
   const totalUnitsInCheckout = checkoutItems.reduce((sum, i) => sum + Number(i.quantity || 1), 0);
 
   return (
@@ -540,7 +555,20 @@ export function CheckoutPage() {
                 Supabase credentials are not configured in <code>.env.local</code> yet.
               </p>
             )}
+            {addressFeedback && (
+              <div
+                role="alert"
+                className="mt-4 rounded-xl border border-[var(--os-error)] bg-[#fdf3f2] px-3.5 py-2.5 text-xs font-semibold text-[var(--os-error)]"
+              >
+                {addressFeedback}
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <GoogleSignInButton
+                onClick={handleCheckoutGoogleSignIn}
+                disabled={!isSupabaseConfigured}
+                loading={googleSigningIn}
+              />
               <Link
                 to={loginRedirectUrl}
                 className="inline-flex min-h-11 items-center rounded-full bg-[var(--os-charcoal-900)] px-6 text-xs font-semibold uppercase tracking-wider text-[var(--os-ivory-50)] hover:bg-[var(--os-charcoal-700)]"

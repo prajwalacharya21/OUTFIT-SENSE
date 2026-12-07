@@ -96,6 +96,7 @@ d:\PROJECT\
 │   │   ├── CheckoutPage.jsx
 │   │   ├── CheckoutStepper.jsx
 │   │   ├── CustomerAuthPage.jsx
+│   │   ├── GoogleSignInButton.jsx
 │   │   ├── MensSection.jsx
 │   │   ├── MyOrdersPage.jsx
 │   │   ├── OrderConfirmationPage.jsx

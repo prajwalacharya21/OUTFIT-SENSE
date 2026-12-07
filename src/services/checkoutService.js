@@ -175,13 +175,44 @@ export async function getCustomerSession() {
 
   try {
     const { data: ensured } = await supabase.rpc('ensure_customer_profile', {
-      p_full_name: user.user_metadata?.full_name || null,
+      p_full_name: user.user_metadata?.full_name || user.user_metadata?.name || null,
       p_phone: user.user_metadata?.phone || null,
     });
     return { user, customer: ensured || null };
   } catch {
     return { user, customer: null };
   }
+}
+
+export async function signInWithGoogle(redirectPath = '/account/orders') {
+  const client = requireSupabase();
+  const safePath = String(redirectPath || '/account/orders').startsWith('/')
+    ? redirectPath
+    : '/account/orders';
+  const redirectTo =
+    typeof window !== 'undefined' ? `${window.location.origin}${safePath}` : undefined;
+
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo,
+      queryParams: {
+        access_type: 'offline',
+        prompt: 'select_account',
+      },
+    },
+  });
+
+  if (error) {
+    if (/provider is not enabled|unsupported provider/i.test(error.message || '')) {
+      throw new Error(
+        'Google Sign-In is not enabled in Supabase yet. Enable Google under Supabase Dashboard → Authentication → Providers → Google.',
+      );
+    }
+    throw error;
+  }
+
+  return data;
 }
 
 export async function signInCustomer({ email, password }) {

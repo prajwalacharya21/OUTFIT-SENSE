@@ -910,11 +910,62 @@ describe('OUTFIT SENSE Flipkart-style Cart, Buy Now, Checkout & Order Tracking',
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create Account' })).toBeInTheDocument();
 
+    const googleSpy = vi
+      .spyOn(checkoutService, 'signInWithGoogle')
+      .mockResolvedValue({ url: 'https://accounts.google.com/o/oauth2/auth' });
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
+    await waitFor(() => {
+      expect(googleSpy).toHaveBeenCalledWith('/account/orders');
+    });
+
     fireEvent.click(screen.getByRole('button', { name: /Forgot your password\?/i }));
     expect(screen.getByRole('heading', { name: /Forgot Your Password\?/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Continue with Google/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Send Reset Link/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Sign In/i }));
     expect(screen.getByRole('heading', { name: /Customer Sign In/i })).toBeInTheDocument();
+  });
+
+  it('offers Continue with Google directly inside Checkout sign-in gate', async () => {
+    window.localStorage.setItem(
+      'os_bag',
+      JSON.stringify([
+        {
+          productId: '11111111-1111-4111-8111-111111111111',
+          variantId: '22222222-2222-4222-8222-222222222222',
+          title: 'Silk Kurta Set',
+          sizeCode: 'L',
+          colourName: 'Ivory',
+          unitPrice: 3200,
+          mrp: 4000,
+          quantity: 1,
+        },
+      ]),
+    );
+    vi.spyOn(checkoutService, 'getCustomerSession').mockResolvedValue({
+      user: null,
+      customer: null,
+    });
+    const googleSpy = vi
+      .spyOn(checkoutService, 'signInWithGoogle')
+      .mockResolvedValue({ url: 'https://accounts.google.com/o/oauth2/auth' });
+
+    render(
+      <MemoryRouter initialEntries={['/checkout']}>
+        <Routes>
+          <Route path="/checkout" element={<CheckoutPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
+    await waitFor(() => {
+      expect(googleSpy).toHaveBeenCalledWith('/checkout');
+    });
   });
 });

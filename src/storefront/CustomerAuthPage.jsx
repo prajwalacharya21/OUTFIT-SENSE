@@ -7,9 +7,11 @@ import {
   registerCustomer,
   sendCustomerPasswordReset,
   signInCustomer,
+  signInWithGoogle,
   signOutCustomer,
   updateCustomerPassword,
 } from '../services/checkoutService';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { StorefrontNavbar } from './StorefrontNavbar';
 import { useStorefrontState } from './useStorefrontState';
 
@@ -31,15 +33,27 @@ export function CustomerAuthPage() {
   const [password, setPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState({ tone: '', text: '' });
 
   const { wishlistIds, totalBagUnits } = useStorefrontState();
 
   useEffect(() => {
+    const oauthErr = searchParams.get('error_description') || searchParams.get('error');
+    if (oauthErr) {
+      setStatusMessage({ tone: 'error', text: oauthErr });
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     let active = true;
     getCustomerSession()
       .then((sess) => {
-        if (active) setSessionState({ loading: false, user: sess.user, customer: sess.customer });
+        if (!active) return;
+        setSessionState({ loading: false, user: sess.user, customer: sess.customer });
+        if (sess.user && searchParams.get('redirect') && !isResetPasswordRoute) {
+          navigate(redirectTarget, { replace: true });
+        }
       })
       .catch(() => {
         if (active) setSessionState({ loading: false, user: null, customer: null });
@@ -47,7 +61,7 @@ export function CustomerAuthPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isResetPasswordRoute, navigate, redirectTarget, searchParams]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -100,6 +114,21 @@ export function CustomerAuthPage() {
     await signOutCustomer();
     setSessionState({ loading: false, user: null, customer: null });
     setStatusMessage({ tone: 'info', text: 'You have been signed out.' });
+  }
+
+  async function handleGoogleSignIn() {
+    if (submitting || googleSubmitting) return;
+    setGoogleSubmitting(true);
+    setStatusMessage({ tone: '', text: '' });
+    try {
+      await signInWithGoogle(redirectTarget);
+    } catch (err) {
+      setStatusMessage({
+        tone: 'error',
+        text: err.message || 'Unable to start Google Sign-In.',
+      });
+      setGoogleSubmitting(false);
+    }
   }
 
   const headingTitle =
@@ -231,6 +260,22 @@ export function CustomerAuthPage() {
                       {totalBagUnits > 0 ? 'Continue with Guest Checkout →' : 'Continue Shopping as Guest →'}
                     </Link>
                   )}
+                </div>
+              )}
+
+              {(mode === 'login' || mode === 'register') && (
+                <div className="mt-5 space-y-4">
+                  <GoogleSignInButton
+                    onClick={handleGoogleSignIn}
+                    disabled={submitting || !isSupabaseConfigured}
+                    loading={googleSubmitting}
+                    className="w-full"
+                  />
+                  <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--os-stone-600)]">
+                    <span className="h-px flex-1 bg-[var(--os-sand-200)]" />
+                    <span>or continue with email</span>
+                    <span className="h-px flex-1 bg-[var(--os-sand-200)]" />
+                  </div>
                 </div>
               )}
 
