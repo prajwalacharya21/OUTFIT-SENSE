@@ -89,6 +89,44 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const signInWithGoogle = useCallback(async (nextPath = '/admin') => {
+    if (!supabase) {
+      throw new Error('Supabase environment variables are not configured.');
+    }
+    setAuthError(null);
+
+    const safeNext =
+      typeof nextPath === 'string' && nextPath.startsWith('/admin') ? nextPath : '/admin';
+    try {
+      window.sessionStorage.setItem('os_admin_oauth_next', safeNext);
+    } catch {
+      // Session storage may be unavailable in private browsing; fall back to /admin.
+    }
+
+    const redirectTo =
+      typeof window !== 'undefined' ? `${window.location.origin}/admin/login` : undefined;
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account',
+        },
+      },
+    });
+
+    if (error) {
+      if (/provider is not enabled|unsupported provider/i.test(error.message || '')) {
+        throw new Error(
+          'Google Sign-In is not enabled in Supabase yet. Enable Google under Supabase Dashboard → Authentication → Providers → Google, and add /admin/login to the allowed redirect URLs.',
+        );
+      }
+      throw error;
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
     if (supabase) {
       try {
@@ -126,6 +164,7 @@ export function AuthProvider({ children }) {
         loading,
         authError,
         signIn,
+        signInWithGoogle,
         signOut,
         hasPermission,
         refreshContext: () => loadAdminContext(session),
@@ -143,4 +182,9 @@ export function useAuth() {
     throw new Error('useAuth must be used inside AuthProvider');
   }
   return ctx;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useOptionalAuth() {
+  return useContext(AuthContext);
 }

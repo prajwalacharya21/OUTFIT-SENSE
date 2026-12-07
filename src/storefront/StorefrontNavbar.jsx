@@ -1,5 +1,7 @@
 import { Heart, Lock, Moon, Package, ShoppingBag, Sparkles, Sun, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useOptionalAuth } from '../auth/AuthContext';
+import { getRolePanelTarget } from '../auth/rolePanel';
 import { useTheme } from '../lib/useTheme';
 
 const NAV_MODES = [
@@ -19,6 +21,8 @@ export function StorefrontNavbar({
   wishlistOnly,
 }) {
   const { isDark, toggleTheme } = useTheme();
+  const auth = useOptionalAuth();
+  const panelTarget = getRolePanelTarget(auth?.adminProfile);
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
@@ -108,14 +112,16 @@ export function StorefrontNavbar({
             <span className="hidden sm:inline">Orders</span>
           </Link>
 
-          <Link
-            to="/admin"
-            title="Admin Operations Panel"
-            className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--os-sand-200)] bg-[var(--os-white)]/70 px-3 text-xs font-semibold text-[var(--os-stone-600)] transition-colors hover:border-[var(--os-charcoal-900)] hover:text-[var(--os-charcoal-900)]"
-          >
-            <Lock className="h-3 w-3" aria-hidden="true" />
-            <span className="hidden sm:inline">Admin</span>
-          </Link>
+          {panelTarget && (
+            <Link
+              to={panelTarget.to}
+              title={panelTarget.title}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--os-champagne-500)]/60 bg-[var(--os-white)]/80 px-3 text-xs font-semibold text-[var(--os-charcoal-900)] transition-colors hover:border-[var(--os-charcoal-900)]"
+            >
+              <Lock className="h-3 w-3 text-[var(--os-champagne-700)]" aria-hidden="true" />
+              <span className="hidden sm:inline">{panelTarget.label}</span>
+            </Link>
+          )}
 
           <button
             type="button"

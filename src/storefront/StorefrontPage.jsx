@@ -1,6 +1,8 @@
 import { Heart, MapPin, Rotate3d, ShieldCheck, ShoppingBag, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useOptionalAuth } from '../auth/AuthContext';
+import { getRolePanelTarget } from '../auth/rolePanel';
 import { formatInr } from '../lib/format';
 import { fetchStorefrontCatalogue } from '../services/storefrontService';
 import { BagDrawer } from './BagDrawer';
@@ -12,6 +14,8 @@ import { StorefrontNavbar } from './StorefrontNavbar';
 import { useStorefrontState } from './useStorefrontState';
 
 export function StorefrontPage() {
+  const auth = useOptionalAuth();
+  const panelTarget = getRolePanelTarget(auth?.adminProfile);
   const [catalogue, setCatalogue] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeMode, setActiveMode] = useState('collections');
@@ -306,9 +310,11 @@ export function StorefrontPage() {
             <a href="#top" className="hover:text-[var(--os-charcoal-900)] hover:underline">
               Back to 3D Stage
             </a>
-            <Link to="/admin" className="font-semibold text-[var(--os-charcoal-900)] underline">
-              Admin Operations Console →
-            </Link>
+            {panelTarget && (
+              <Link to={panelTarget.to} className="font-semibold text-[var(--os-charcoal-900)] underline">
+                {panelTarget.label} →
+              </Link>
+            )}
           </div>
         </div>
       </footer>

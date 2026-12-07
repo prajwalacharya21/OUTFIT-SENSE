@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useOptionalAuth } from '../auth/AuthContext';
+import { getRolePanelTarget } from '../auth/rolePanel';
 import { formatInr } from '../lib/format';
 import { fetchStorefrontProductDetail } from '../services/storefrontService';
 import { BagDrawer } from './BagDrawer';
@@ -54,6 +56,8 @@ function readProductReviews(productId) {
 export function ProductDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const auth = useOptionalAuth();
+  const panelTarget = getRolePanelTarget(auth?.adminProfile);
   const thumbListRef = useRef(null);
 
   const [product, setProduct] = useState(null);
@@ -1085,9 +1089,11 @@ export function ProductDetailsPage() {
             <Link to="/" className="hover:text-[var(--os-charcoal-900)] hover:underline">
               Back to Main Storefront
             </Link>
-            <Link to="/admin" className="font-semibold text-[var(--os-charcoal-900)] underline">
-              Admin Operations Console →
-            </Link>
+            {panelTarget && (
+              <Link to={panelTarget.to} className="font-semibold text-[var(--os-charcoal-900)] underline">
+                {panelTarget.label} →
+              </Link>
+            )}
           </div>
         </div>
       </footer>
