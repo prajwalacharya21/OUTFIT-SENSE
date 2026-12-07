@@ -1,39 +1,24 @@
 # Testing Strategy & Verification Log
 
-**Status:** **Phase 1 Automated Checks Active** (`vitest 4.1.12`, `tsc`, `eslint`, `prettier`)  
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 ---
 
-## 1. Testing Layers
+## Executed Automated Checks (Verified After Final Edits)
 
-| Layer | Tooling | Scope & Critical Assertions |
-|---|---|---|
-| **Static Checks** | TypeScript (`tsc --noEmit`), ESLint (`eslint .`), Prettier (`prettier --check .`) | Strict type safety, Next.js/TS lint rules, formatting gate |
-| **Unit Tests** | Vitest (`vitest run`) | Env validation & production placeholder guard (`env.test.ts`), INR paise formatting (`format.test.ts`), RBAC role permission matrix (`roles.test.ts`), plus upcoming Phase 2–5 domain rules |
-| **Integration Tests** | Vitest + test PostgreSQL DB *(Phase 2+)* | API route handlers, server-side RBAC enforcement (`401`/`403`), variant stock atomic transactions & concurrency, idempotent webhook replay handling |
-| **End-to-End (E2E)** | Playwright *(Phase 3/6)* | Full purchase journey, admin product/variant CRUD, staff fulfilment role isolation |
-| **Responsive & A11y** | Playwright viewports (`320px`–`1440px`) + `@axe-core/playwright` *(Phase 3/6)* | Zero horizontal overflow at `320px`, keyboard navigation, WCAG 2.2 AA contrast & labels |
-
----
-
-## 2. Mandatory Verification Rules
-
-1. Never mark a task or phase complete without running the relevant checks and recording actual output here.
-2. Never claim tests pass if skipped, mocked beyond unit boundaries, or not re-run after the final edit.
-3. Payment & webhook tests in Phase 5 must cover: success, failure, user cancellation, retry, and duplicate webhook delivery.
-4. RBAC tests in Phase 2 & 4 must verify direct HTTP requests fail with `401`/`403` for unauthorized roles.
+| Date | Command | Scope | Result | Notes |
+|---|---|---|---|---|
+| 2026-12-05 | `npm run lint` | ESLint 9 across `src/` & config | **Passed** | 0 errors, 0 warnings |
+| 2026-12-05 | `npm run test` | Vitest (`validators.test.js`, `format.test.js`, `databaseSetup.test.js`, `ui.test.jsx`, `ProductImagesSection.test.jsx`, `aiCatalogImporter.test.js`, `StorefrontPage.test.jsx`, `ProductDetailsPage.test.jsx`, `catalogueService.test.js`, `checkoutService.test.js`, `checkout.test.jsx`, `OrderDetailPayment.test.jsx`) | **Passed** | 12 test files, 43 tests passed |
+| 2026-12-05 | `npm run build` | `vite build` production bundle | **Passed** | `dist/index.html` (`0.76 kB`), CSS (`62.83 kB`), JS (`995.12 kB`) built cleanly |
+| 2026-12-05 | Read-only live probe | `curl.exe -4` to `https://ufykfbcglhniuvjcrpep.supabase.co` | **Passed** | `/auth/v1/settings` = `200`; `ensure_customer_profile` = `PGRST202` (`checkout_system_migration.sql` awaiting manual SQL run) |
 
 ---
 
-## 3. Executed Test & Build Runs
+## Pending Live Integration Tests (Blocked Until Owner Executes Prepared SQL & Deploys Edge Functions)
 
-| Date | Phase / Task | Command | Scope | Result | Notes |
-|---|---|---|---|---|---|
-| 2026-12-03 | `P1-001` | — | Pre-code inspection only | N/A | `.ai/` initialized |
-| 2026-12-04 | `P1-005`..`P1-007` | `npm run check` | `tsc --noEmit`, `eslint .`, `prettier --check .`, `vitest run` | **Passed** | 3 test files, 9 tests passed (`env.test.ts`, `format.test.ts`, `roles.test.ts`) |
-| 2026-12-04 | `P1-007` | `npm run build` | Next.js `16.5.0` production build (Turbopack) | **Passed** | Routes `/`, `/_not-found`, `/admin`, `/api/health`, `/collections`, `/products`, `/staff` compiled |
-| 2026-12-04 | `P1-007` | `Invoke-WebRequest` against `npm run start` + `prisma dev` | Live HTTP checks on `/`, `/collections`, `/products`, `/admin`, `/staff`, `/api/health` | **Passed** | All 6 routes returned `200`; `/api/health` returned `status: "ok"`, `database: "connected"` |
-| 2026-12-04 | `P2-011` | `npm run check` | `next typegen && tsc --noEmit`, `eslint .`, `prettier --check .`, `vitest run` | **Passed** | 5 test files, 17 tests passed (`env`, `format`, `roles`, `password`, `orders`) |
-| 2026-12-04 | `P2-011` | `npm run build` | Next.js `16.5.0` production build | **Passed** | All 36 routes compiled cleanly |
-| 2026-12-04 | `P2-011` | `verify-phase2.mjs` against `npm run start` + `prisma dev` | Live auth, 401/403 RBAC, PII masking, self-lockout `409`, product/variant/stock persistence, negative-stock `409`, promo validation/CRUD, invalid order transition `409`, all Admin SSR routes, logout revocation | **Passed** | All assertions passed (`exit 0`) |
+Because SQL execution in Supabase is strictly manual (§9) and Edge Functions/Razorpay Dashboard secrets require owner action, live gateway roundtrips must be verified in **Razorpay Test Mode (`rzp_test_...`)** after deployment:
+- Live Supabase Auth & `ensure_customer_profile` / `create_customer_order` RPC execution
+- Live Edge Function `razorpay-checkout` (`create_order`, `verify_payment`, `record_failure`, `create_refund`) and `razorpay-webhook` (`payment.authorized`, `payment.captured`, `payment.failed`, `refund.processed`)
+- Live PostgreSQL RLS & trigger enforcement (`guard_payment_status_update` blocking non-`super_admin` edits)
+- Live Test Mode payment checks via UPI (`success@razorpay`), Test Cards, and Net Banking plus Dashboard refund initiation.

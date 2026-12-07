@@ -1,75 +1,36 @@
-# OUTFIT SENSE — System Architecture
+# OUTFIT SENSE — System Architecture (Admin Panel, Customer Storefront & Razorpay Gateway)
 
-**Status:** **Phase 1 Implemented** (Next.js App Router + TypeScript + Tailwind CSS v4 + Prisma 7 + PostgreSQL Modular Monolith per `DEC-002`)  
-**Last updated:** 2026-12-04
-
----
-
-## 1. Confirmed Implementation vs. Upcoming Phases
-
-- **Confirmed Implementation (Phase 1):**
-  - **Runtime & Package Manager:** `Node.js v25.2.1`, `npm 11.6.2`, `Git 2.52.0`.
-  - **App Framework:** Next.js `16.5.0` (App Router, Turbopack), React `19.3.1`, TypeScript `6.0.3` (strict mode).
-  - **Styling & Icons:** Tailwind CSS `4.1.8` (`@tailwindcss/postcss`), `lucide-react`, provisional CSS tokens in `src/styles/tokens.css`, Google Fonts (`Cormorant Garamond` + `Plus Jakarta Sans`).
-  - **Validation & Testing:** Zod `4.3.6`, ESLint `9.27.0` (`eslint-config-next 16.5.0`), Prettier `3.5.3`, Vitest `4.1.12`.
-  - **Database & ORM:** PostgreSQL via Prisma `7.10.1` + `@prisma/adapter-pg` + `pg` (`prisma7.config.ts`, `prisma/schema.prisma`), using `prisma dev` local Prisma Postgres (`outfit-sense` on port `51217` / shadow `51218`) for local development.
-- **Upcoming Phases (Not Yet Implemented):**
-  - Phase 2: Admin Panel UI, auth/sessions, catalogue CRUD, variant inventory workflows, orders, returns, promotions, audit UI.
-  - Phase 3: Full Customer Storefront (product search/filters, PDP, size guide, cart, checkout, customer accounts, reviews).
-  - Phase 4: Dedicated Staff Fulfilment Workspace & RBAC testing.
-  - Phase 5: Live Payment Gateway, Courier/Pin-code Serviceability, GST Invoicing, WhatsApp notifications.
-  - Phase 6: Full E2E/A11y/security audit and production deployment.
+**Status:** **Implemented Frontend + Prepared SQL (`database_setup.sql`, `checkout_system_migration.sql`, `razorpay_payment_migration.sql`) + Supabase Edge Functions (`razorpay-checkout`, `razorpay-webhook`)**  
+**Last updated:** 2026-12-05
 
 ---
 
-## 2. Technology Options Comparison (Recorded at `DEC-002`)
+## 1. Approved Technology Stack (`DEC-005`)
 
-| Layer | Selected Option A *(Implemented)* | Option B *(Not Selected)* | Option C *(Not Selected)* |
-|---|---|---|---|
-| **App & UI Framework** | **Next.js (App Router) + React + TypeScript** | Vite React SPA + Fastify/NestJS API | Next.js + Medusa.js Headless |
-| **Styling & A11y** | Tailwind CSS v4 + CSS Token Variables | Tailwind + custom components | Tailwind + Medusa UI |
-| **Database & ORM** | **PostgreSQL + Prisma ORM (`7.10.1`)** | PostgreSQL + Drizzle ORM | PostgreSQL + MikroORM |
-| **Auth & Sessions** | DB-backed HTTP-only secure sessions *(Phase 2)* | JWT + Refresh tokens | Medusa auth + custom RBAC |
-| **Media Storage** | External object storage *(TBD before Phase 2/3 upload)* | S3 + CloudFront | Local/S3 adapter |
-| **Hosting** | Vercel (or Docker/Node PaaS) + Managed Postgres | Separate SPA + API containers | Container PaaS + Redis + Postgres |
-
----
-
-## 3. Logical System Areas & Implemented Route Boundaries
-
-1. **Customer Storefront (`src/app/(storefront)/*`):**
-   - `/` (editorial home foundation), `/collections`, `/products`.
-   - Mobile-first layout, sticky translucent navigation bar, skip-to-content link, reduced-motion tokens.
-2. **Admin Application (`src/app/admin/*`):**
-   - `/admin` boundary with `noindex, nofollow` metadata. Server-side RBAC enforcement for `SUPER_ADMIN` and `STORE_MANAGER` planned in Phase 2.
-3. **Staff Fulfilment Workspace (`src/app/staff/*`):**
-   - `/staff` boundary with `noindex, nofollow` metadata. Server-side RBAC enforcement for `FULFILLMENT_SUPPORT` planned in Phase 4.
-4. **System Health API (`src/app/api/health/route.ts`):**
-   - `GET /api/health` verifies environment parsing (`src/lib/env.ts`) and live PostgreSQL connectivity (`SELECT 1`).
-
-### Current Modular Directory Layout
-```
-src/
-├── app/
-│   ├── (storefront)/        # Storefront routes: /, /collections, /products
-│   ├── admin/               # Admin Panel boundary (/admin)
-│   ├── staff/               # Staff Fulfilment boundary (/staff)
-│   ├── api/health/          # Health check endpoint
-│   ├── globals.css
-│   └── layout.tsx
-├── generated/prisma/        # Generated Prisma Client (gitignored/eslint-ignored from lint)
-├── lib/                     # Env validation (env.ts), INR currency formatter (format.ts) + tests
-├── server/
-│   ├── auth/                # Role & permission matrix baseline (roles.ts) + tests
-│   └── repositories/        # Prisma DB singleton (db.ts)
-└── styles/
-    └── tokens.css           # Provisional OUTFIT SENSE CSS tokens
-```
+- **Frontend:** React `19.x` + Vite `6.x` + JavaScript (ESM) + HTML5 + CSS3 + Tailwind CSS `4.x` (`@tailwindcss/vite`)
+- **Routing:** `react-router-dom` `7.x`
+- **Backend / Database / Auth / Storage:** Supabase (`@supabase/supabase-js` `2.x`)
+  - **Authentication:** Supabase Auth (`signInWithPassword` — no public admin registration)
+  - **Database:** Supabase PostgreSQL (`database_setup.sql`, UUID PKs, `NUMERIC(12,2)` currency, `TIMESTAMPTZ`, triggers, RPCs, strict Row Level Security)
+  - **Storage:** Supabase Storage (`product-media`, `brand-assets`, `banners`, `admin-documents`)
+- **Testing & Quality:** ESLint `9.x` (`eslint-plugin-react`, `react-hooks`, `react-refresh`), Vitest `3.x`, `@testing-library/react`, `jsdom`.
 
 ---
 
-## 4. Security, Privacy & Non-Functional Architecture
+## 2. Application Separation (`src/`)
 
-- **Secrets:** Validated at startup via Zod (`src/lib/env.ts`). Production mode refuses default placeholder `SESSION_SECRET`. `.env` is excluded via `.gitignore`.
-- **RBAC Baseline:** Explicit role-to-permission mapping defined in `src/server/auth/roles.ts` (`SUPER_ADMIN`, `STORE_MANAGER`, `FULFILLMENT_SUPPORT`, `CUSTOMER`).
-- **Truthfulness Guard:** No fabricated product prices, inventory numbers, GSTINs, delivery promises, or reviews are rendered on the storefront.
+- `src/lib/` — Supabase client initialization (`supabase.js`), INR formatting (`format.js`), domain/file validators (`validators.js`).
+- `src/auth/` — `AuthContext.jsx` (session sync + `get_my_admin_context` RPC + `record_admin_login`) & `ProtectedRoute.jsx`.
+- `src/services/` — Clean data-access & RPC adapters (`catalogueService.js`, `inventoryService.js`, `businessService.js`, `storageService.js`, `activityService.js`).
+- `src/components/layout/` — `AdminLayout.jsx`, `Sidebar.jsx` (permission-filtered), `Header.jsx` (notification badge + sign out).
+- `src/components/ui/` — Reusable `DataTable`, `SearchFilterBar`, `Pagination`, `Modal`, `ConfirmDialog`, `ImageUploadField`, `StatusAlert`, `LoadingState`, `EmptyState`.
+- `src/pages/` — 17 Admin views (`LoginPage`, `DashboardPage`, `ProductsPage`, `ProductEditorPage`, `CategoriesPage`, `InventoryPage`, `OrdersPage`, `OrderDetailPage`, `CustomersPage`, `CouponsPage`, `TaxInvoicesPage`, `BannersPage`, `BrandSettingsPage`, `ShippingSettingsPage`, `StoreSettingsPage`, `StaffRolesPage`, `ActivityLogsPage`).
+
+---
+
+## 3. Security Boundaries
+
+- **No Service-Role or Razorpay Secrets in Frontend:** `.env.example` strictly exposes `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` stay strictly inside Supabase Edge Function secrets.
+- **Database-Enforced RLS & Triggers:** Frontend `ProtectedRoute` is UX only; all authorization is enforced inside PostgreSQL via `is_active_admin()`, `current_admin_role()`, `has_admin_permission(text)`, `guard_admin_profile_changes()`, `guard_payment_status_update()`, `adjust_variant_stock(...)`, and `verify_gateway_payment_internal(...)` (`REVOKE ALL` from public/anon/authenticated).
+- **Zero Client-Side Payment Trust:** Customer checkout creates server-calculated orders, calls `razorpay-checkout` Edge Function (`create_order`, `verify_payment`, `record_failure`), verifies HMAC-SHA256 + Razorpay Payments API amount/currency, and reconciles asynchronous events idempotently via `razorpay-webhook` (`razorpay_webhook_events`).
+- **Admin vs Staff Separation:** `OrderDetailPage` shows Razorpay Payment & Refund records read-only to all order-reading staff while restricting manual payment edits and Razorpay Full/Partial Refunds (`create_refund`) strictly to active `super_admin` users.

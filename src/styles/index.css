@@ -1,0 +1,314 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background-color: var(--os-ivory-50);
+    color: var(--os-charcoal-900);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--os-ivory-50);
+    color: var(--os-charcoal-900);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--os-charcoal-900);
+    outline-offset: 2px;
+  }
+}
+
+/* =============================================================================
+   OUTFIT SENSE — 3D Spatial Storefront Utilities (inspired by MODEL.mp4)
+   ============================================================================= */
+.os-perspective-stage {
+  perspective: 1600px;
+}
+
+.os-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.os-glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(242, 234, 224, 0.56) 100%
+  );
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(197, 164, 109, 0.34);
+  box-shadow:
+    0 24px 48px -18px rgba(31, 31, 35, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.os-glass-tile {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(242, 234, 224, 0.45) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(229, 221, 208, 0.9);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease;
+}
+
+.os-glass-tile:hover {
+  transform: translate3d(0, -6px, 28px) scale(1.03);
+  border-color: var(--os-champagne-500);
+  box-shadow: 0 22px 40px -14px rgba(31, 31, 35, 0.18);
+}
+
+@keyframes osFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 10px);
+  }
+}
+
+@keyframes osOrbitPulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: rotateX(74deg) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: rotateX(74deg) scale(1.02);
+  }
+}
+
+@keyframes osReelEditorialZoom {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0) rotateY(-2deg);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-4px, -4px, 12px) rotateY(2.5deg);
+  }
+  100% {
+    transform: scale(1.03) translate3d(2px, -2px, 6px) rotateY(-1deg);
+  }
+}
+
+@keyframes osReelSheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateX(180%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes osReelRackCenter {
+  0% {
+    transform: translate3d(52px, 8px, -40px) rotateY(-14deg) scale(0.88);
+    opacity: 0.4;
+  }
+  45%,
+  75% {
+    transform: translate3d(0, 0, 26px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-12px, -4px, 36px) rotateY(4deg) scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes osReelRackLeft {
+  0% {
+    transform: translate3d(-24px, 12px, -60px) rotateY(14deg) scale(0.84);
+    opacity: 0.35;
+  }
+  60%,
+  100% {
+    transform: translate3d(-96px, 6px, -45px) rotateY(18deg) scale(0.8);
+    opacity: 0.72;
+  }
+}
+
+@keyframes osReelRackRight {
+  0% {
+    transform: translate3d(118px, 12px, -60px) rotateY(-18deg) scale(0.82);
+    opacity: 0.72;
+  }
+  60%,
+  100% {
+    transform: translate3d(88px, 8px, -45px) rotateY(-16deg) scale(0.8);
+    opacity: 0.78;
+  }
+}
+
+@keyframes osReelOrbitSpin {
+  0% {
+    transform: translate3d(0, 0, 0) rotateY(-10deg) scale(0.98);
+  }
+  33% {
+    transform: translate3d(0, -6px, 16px) rotateY(12deg) scale(1.01);
+  }
+  66% {
+    transform: translate3d(0, -4px, 14px) rotateY(-10deg) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(0.99);
+  }
+}
+
+@keyframes osReelProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.os-float-slow {
+  animation: osFloatSlow 6s ease-in-out infinite;
+}
+
+.os-orbit-ring {
+  transform: rotateX(74deg);
+  animation: osOrbitPulse 4.5s ease-in-out infinite;
+}
+
+.os-reel-editorial-zoom {
+  animation: osReelEditorialZoom 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.os-reel-sheen {
+  animation: osReelSheen 3.2s ease-in-out infinite;
+}
+
+.os-reel-rack-center {
+  animation: osReelRackCenter 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.os-reel-rack-left {
+  animation: osReelRackLeft 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.os-reel-rack-right {
+  animation: osReelRackRight 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.os-reel-orbit-spin {
+  animation: osReelOrbitSpin 4.4s ease-in-out infinite;
+}
+
+.os-reel-progress-bar {
+  transform-origin: left center;
+  animation: osReelProgress 12s linear infinite;
+}
+
+/* Multi-plane CSS-variable driven 3D Parallax planes inside SpatialSpotlightReel */
+.os-parallax-stage {
+  will-change: transform;
+}
+
+.os-parallax-back {
+  transform: translate3d(
+      calc(var(--os-px, 0) * -12px),
+      calc(var(--os-py, 0) * -10px),
+      -36px
+    )
+    scale(1.08);
+  will-change: transform;
+}
+
+.os-parallax-mid {
+  transform: translate3d(
+    calc(var(--os-px, 0) * -5px),
+    calc(var(--os-py, 0) * -4px),
+    -12px
+  );
+  will-change: transform;
+}
+
+.os-parallax-hero {
+  transform: translate3d(
+      calc(var(--os-px, 0) * 12px),
+      calc(var(--os-py, 0) * 9px),
+      28px
+    )
+    rotateX(calc(var(--os-rx, 0) * 1deg))
+    rotateY(calc(var(--os-ry, 0) * 1deg));
+  will-change: transform;
+}
+
+.os-parallax-glare {
+  background: radial-gradient(
+    circle at calc(50% + var(--os-px, 0) * 38%) calc(38% + var(--os-py, 0) * 38%),
+    rgba(255, 250, 240, 0.28) 0%,
+    rgba(197, 164, 109, 0.1) 34%,
+    transparent 65%
+  );
+  mix-blend-mode: screen;
+}
+
+.os-parallax-hud {
+  transform: translate3d(
+    calc(var(--os-px, 0) * 6px),
+    calc(var(--os-py, 0) * 4px),
+    48px
+  );
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .os-float-slow,
+  .os-orbit-ring,
+  .os-reel-editorial-zoom,
+  .os-reel-sheen,
+  .os-reel-rack-center,
+  .os-reel-rack-left,
+  .os-reel-rack-right,
+  .os-reel-orbit-spin,
+  .os-reel-progress-bar,
+  .os-parallax-back,
+  .os-parallax-mid,
+  .os-parallax-hero,
+  .os-parallax-hud {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

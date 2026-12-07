@@ -1,122 +1,118 @@
 # Workspace File Map
 
-**Last verified:** 2026-12-04  
-**Rule:** Only list files and folders actually verified on disk. Update whenever files are created, moved, renamed, or deleted.
-
----
-
-## Current Root Structure (`d:\PROJECT`)
+**Last verified:** 2026-12-05  
+**Rule:** Only list verified files on disk. (Prior Next.js prototype preserved on Git branch `archive/nextjs-prisma-v1`.)
 
 ```
 d:\PROJECT\
-├── .ai/                         # Persistent AI project memory (14 files)
-├── .env                         # Gitignored local development environment variables
-├── .env.example                 # Safe environment variable template (no real secrets)
-├── .gitignore                   # Git exclusions (.env*, node_modules, .next, generated Prisma)
-├── .prettierignore / .prettierrc
-├── eslint.config.mjs
-├── next.config.ts
-├── package.json / package-lock.json
-├── postcss.config.mjs
-├── prisma/
-│   ├── migrations/
-│   │   ├── migration_lock.toml
-│   │   ├── 20261203182851_init_foundation/migration.sql
-│   │   └── 20261204020819_phase2_admin_operations/migration.sql
-│   ├── schema.prisma
-│   └── seed.ts
-├── prisma7.config.ts
-├── REF/                         # User-supplied reference materials
+├── .ai/                         # Persistent project memory (14 markdown files)
+├── .env.example                 # Safe Vite + Supabase placeholder env vars
+├── .gitignore                   # Excludes node_modules, dist, .env*
+├── database_setup.sql           # Consolidated Supabase PostgreSQL & Storage setup SQL
+├── checkout_system_migration.sql # Customer auth, carts, addresses, checkout RPCs, payments, refunds, webhook dedup & return_requests SQL
+├── razorpay_payment_migration.sql # Standalone incremental Phase 4 Razorpay payment, refunds & webhook migration SQL
+├── categories_mens_boys_migration.sql # Optional Boys Wear (Boys Hoodies) & Men's Wear (Men's T-Shirts) migration
+├── storefront_public_read.sql   # Optional read-only public RLS/SELECT grant for active storefront products
+├── supabase/
+│   └── functions/
+│       ├── razorpay-checkout/
+│       │   └── index.ts         # Deno Edge Function: create_order, verify_payment, record_failure, Super Admin create_refund
+│       └── razorpay-webhook/
+│           └── index.ts         # Deno Edge Function: raw-body X-Razorpay-Signature webhook handler & deduplication
+├── eslint.config.js             # ESLint 9 flat config (React, Hooks, Refresh)
+├── index.html                   # Vite HTML entry with OUTFIT SENSE typography
+├── package.json                 # React + Vite + Tailwind + Supabase + Vitest manifest
+├── package-lock.json            # Locked dependencies
+├── public/
+│   ├── ai-catalog/              # Verified AI-generated demo fashion images (13 JPGs across 5 products)
+│   └── ref-catalog/             # Curated 53 product images mapped from REF/images/ across Women's, Men's & Boys categories
+├── REF/                         # Read-only user reference files
 ├── src/
-│   ├── app/
-│   │   ├── (storefront)/
-│   │   │   ├── collections/page.tsx
-│   │   │   ├── layout.tsx
-│   │   │   ├── page.tsx
-│   │   │   └── products/page.tsx
-│   │   ├── admin/
-│   │   │   ├── (protected)/
-│   │   │   │   ├── audit/page.tsx
-│   │   │   │   ├── catalogue/[id]/page.tsx
-│   │   │   │   ├── catalogue/page.tsx
-│   │   │   │   ├── customers/page.tsx
-│   │   │   │   ├── inventory/page.tsx
-│   │   │   │   ├── invoices/page.tsx
-│   │   │   │   ├── layout.tsx
-│   │   │   │   ├── orders/[id]/page.tsx
-│   │   │   │   ├── orders/page.tsx
-│   │   │   │   ├── page.tsx
-│   │   │   │   ├── promotions/page.tsx
-│   │   │   │   ├── returns/page.tsx
-│   │   │   │   └── staff/page.tsx
-│   │   │   └── login/page.tsx
-│   │   ├── api/
-│   │   │   ├── admin/
-│   │   │   │   ├── categories/route.ts
-│   │   │   │   ├── collections/route.ts
-│   │   │   │   ├── customers/route.ts
-│   │   │   │   ├── inventory/route.ts
-│   │   │   │   ├── orders/[id]/route.ts
-│   │   │   │   ├── orders/route.ts
-│   │   │   │   ├── products/[id]/images/route.ts
-│   │   │   │   ├── products/[id]/route.ts
-│   │   │   │   ├── products/[id]/variants/route.ts
-│   │   │   │   ├── products/route.ts
-│   │   │   │   ├── promotions/[id]/route.ts
-│   │   │   │   ├── promotions/route.ts
-│   │   │   │   ├── returns/[id]/route.ts
-│   │   │   │   ├── returns/route.ts
-│   │   │   │   ├── staff/[id]/route.ts
-│   │   │   │   ├── staff/route.ts
-│   │   │   │   └── tax-config/route.ts
-│   │   │   ├── auth/
-│   │   │   │   ├── login/route.ts
-│   │   │   │   ├── logout/route.ts
-│   │   │   │   └── me/route.ts
-│   │   │   └── health/route.ts
-│   │   ├── staff/
-│   │   │   ├── layout.tsx
-│   │   │   └── page.tsx
-│   │   ├── globals.css
-│   │   └── layout.tsx
-│   ├── components/admin/
-│   │   ├── AccessDeniedCard.tsx
-│   │   ├── AdminShell.tsx
-│   │   ├── CatalogueManager.tsx
-│   │   ├── InventoryManager.tsx
-│   │   ├── LoginForm.tsx
-│   │   ├── OrderDetailManager.tsx
-│   │   ├── ProductDetailManager.tsx
-│   │   ├── PromotionsManager.tsx
-│   │   ├── ReturnsManager.tsx
-│   │   ├── StaffManager.tsx
-│   │   ├── StatusMessage.tsx
-│   │   └── TaxConfigManager.tsx
-│   ├── contracts/
-│   │   └── admin.ts
-│   ├── generated/prisma/
+│   ├── App.jsx                  # Router & RBAC ProtectedRoute tree
+│   ├── main.jsx                 # React entry point
+│   ├── auth/
+│   │   ├── AuthContext.jsx
+│   │   └── ProtectedRoute.jsx
+│   ├── components/
+│   │   ├── catalogue/
+│   │   │   ├── ProductImagesSection.jsx
+│   │   │   └── ProductImagesSection.test.jsx
+│   │   ├── layout/
+│   │   │   ├── AdminLayout.jsx
+│   │   │   ├── Header.jsx
+│   │   │   └── Sidebar.jsx
+│   │   └── ui/
+│   │       ├── ConfirmDialog.jsx
+│   │       ├── DataTable.jsx
+│   │       ├── EmptyState.jsx
+│   │       ├── ImageUploadField.jsx
+│   │       ├── LoadingState.jsx
+│   │       ├── Modal.jsx
+│   │       ├── Pagination.jsx
+│   │       ├── SearchFilterBar.jsx
+│   │       ├── StatusAlert.jsx
+│   │       └── ui.test.jsx
+│   ├── data/
+│   │   ├── aiCatalogManifest.js # Unified manifest combining AI-generated dresses + REF catalog (58 products)
+│   │   └── refCatalogManifest.js # Visually inspected 53 products from REF/images/ with INR pricing & specs
 │   ├── lib/
-│   │   ├── env.test.ts / env.ts
-│   │   └── format.test.ts / format.ts
-│   ├── server/
-│   │   ├── auth/
-│   │   │   ├── password.test.ts / password.ts
-│   │   │   ├── roles.test.ts / roles.ts
-│   │   │   └── session.ts
-│   │   ├── domain/
-│   │   │   └── orders.test.ts / orders.ts
-│   │   ├── http/
-│   │   │   └── api-handler.ts
-│   │   ├── repositories/
-│   │   │   └── db.ts
-│   │   └── services/
-│   │       ├── audit.ts
-│   │       ├── errors.ts
-│   │       ├── inventory.ts
-│   │       ├── orders.ts
-│   │       └── returns.ts
-│   └── styles/
-│       └── tokens.css
-├── tsconfig.json
-└── vitest.config.mts
+│   │   ├── format.js / format.test.js
+│   │   ├── supabase.js
+│   │   └── validators.js / validators.test.js
+│   ├── pages/
+│   │   ├── ActivityLogsPage.jsx
+│   │   ├── BannersPage.jsx
+│   │   ├── BrandSettingsPage.jsx
+│   │   ├── CategoriesPage.jsx
+│   │   ├── CouponsPage.jsx
+│   │   ├── CustomersPage.jsx
+│   │   ├── DashboardPage.jsx
+│   │   ├── InventoryPage.jsx
+│   │   ├── LoginPage.jsx
+│   │   ├── OrderDetailPage.jsx
+│   │   ├── OrderDetailPayment.test.jsx
+│   │   ├── OrdersPage.jsx
+│   │   ├── ProductEditorPage.jsx
+│   │   ├── ProductsPage.jsx
+│   │   ├── ShippingSettingsPage.jsx
+│   │   ├── StaffRolesPage.jsx
+│   │   ├── StoreSettingsPage.jsx
+│   │   └── TaxInvoicesPage.jsx
+│   ├── services/
+│   │   ├── activityService.js
+│   │   ├── aiCatalogImporter.js / aiCatalogImporter.test.js
+│   │   ├── businessService.js
+│   │   ├── catalogueService.js / catalogueService.test.js
+│   │   ├── checkoutService.js / checkoutService.test.js
+│   │   ├── inventoryService.js
+│   │   ├── storageService.js
+│   │   └── storefrontService.js
+│   ├── storefront/
+│   │   ├── BagDrawer.jsx
+│   │   ├── CartPage.jsx
+│   │   ├── CheckoutPage.jsx
+│   │   ├── CheckoutStepper.jsx
+│   │   ├── CustomerAuthPage.jsx
+│   │   ├── MensSection.jsx
+│   │   ├── MyOrdersPage.jsx
+│   │   ├── OrderConfirmationPage.jsx
+│   │   ├── OrderTrackingPage.jsx
+│   │   ├── OrbitViewerModal.jsx
+│   │   ├── PaymentFailedPage.jsx
+│   │   ├── ProductDetailsPage.jsx
+│   │   ├── ProductDetailsPage.test.jsx
+│   │   ├── SpatialHeroStage.jsx
+│   │   ├── SpatialProductCarousel.jsx
+│   │   ├── StorefrontNavbar.jsx
+│   │   ├── StorefrontPage.jsx
+│   │   ├── StorefrontPage.test.jsx
+│   │   ├── checkout.test.jsx
+│   │   └── useStorefrontState.js
+│   ├── styles/
+│   │   ├── index.css
+│   │   └── tokens.css
+│   └── test/
+│       ├── databaseSetup.test.js
+│       └── setup.js
+└── vite.config.js
 ```

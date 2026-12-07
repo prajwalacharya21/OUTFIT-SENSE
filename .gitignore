@@ -1,40 +1,28 @@
 # Dependencies
 /node_modules
-/.pnp
-.pnp.*
 
-# Next.js
-/.next/
-/out/
+# Build outputs
+/dist
+/dist-ssr
+*.local
 
-# Production
-/build
-
-# Debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Environment & Secrets (NEVER commit real .env files)
+# Environment & Secrets (NEVER commit real .env files or Razorpay CSV key exports)
 .env
 .env.*
 !.env.example
+REF/*.csv
+ref/*.csv
+supabase/.temp
+.vercel
 
-# Testing
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Coverage & Test outputs
 /coverage
-/playwright-report
-/test-results
-
-# Prisma local dev database state
-/prisma/dev.db*
-/.prisma/
-
-# TypeScript
-*.tsbuildinfo
-next-env.d.ts
 
 # OS
 .DS_Store
 Thumbs.db
-
-/prisma/src/generated/prisma
