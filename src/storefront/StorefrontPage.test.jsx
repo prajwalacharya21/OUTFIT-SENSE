@@ -24,6 +24,7 @@ describe('OUTFIT SENSE 3D Spatial Storefront & public SQL audit', () => {
       clear: () => store.clear(),
     });
     Element.prototype.scrollIntoView = vi.fn();
+    delete document.documentElement.dataset.theme;
   });
 
   it('audits storefront_public_read.sql to allow read-only anon SELECT only on active public data', () => {
@@ -97,4 +98,29 @@ describe('OUTFIT SENSE 3D Spatial Storefront & public SQL audit', () => {
     expect(bagDialog).toBeInTheDocument();
     expect(screen.getByText(/Your Bag \(1\)/i)).toBeInTheDocument();
   }, 30000);
+
+  it('toggles between Day and Dark theme and persists preference to localStorage', async () => {
+    render(
+      <MemoryRouter>
+        <StorefrontPage />
+      </MemoryRouter>,
+    );
+
+    const toggleBtn = screen.getByRole('button', { name: /Switch to Dark theme/i });
+    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(document.documentElement.dataset.theme).toBe('day');
+
+    fireEvent.click(toggleBtn);
+
+    const dayBtn = screen.getByRole('button', { name: /Switch to Day theme/i });
+    expect(dayBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem('os_theme')).toBe('dark');
+
+    fireEvent.click(dayBtn);
+
+    expect(screen.getByRole('button', { name: /Switch to Dark theme/i })).toHaveAttribute('aria-pressed', 'false');
+    expect(document.documentElement.dataset.theme).toBe('day');
+    expect(window.localStorage.getItem('os_theme')).toBe('day');
+  });
 });

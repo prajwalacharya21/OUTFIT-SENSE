@@ -15,6 +15,7 @@
     color: var(--os-charcoal-900);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   h1,
@@ -74,6 +75,46 @@
   transform: translate3d(0, -6px, 28px) scale(1.03);
   border-color: var(--os-champagne-500);
   box-shadow: 0 22px 40px -14px rgba(31, 31, 35, 0.18);
+}
+
+:root[data-theme='dark'] .os-glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(26, 26, 31, 0.84) 0%,
+    rgba(17, 17, 20, 0.72) 100%
+  );
+  border: 1px solid rgba(212, 180, 122, 0.28);
+  box-shadow:
+    0 24px 48px -18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(245, 239, 230, 0.08);
+}
+
+:root[data-theme='dark'] .os-glass-tile {
+  background: linear-gradient(
+    160deg,
+    rgba(28, 28, 34, 0.86) 0%,
+    rgba(20, 20, 24, 0.7) 100%
+  );
+  border: 1px solid rgba(46, 42, 37, 0.95);
+}
+
+:root[data-theme='dark'] .os-glass-tile:hover {
+  border-color: var(--os-champagne-500);
+  box-shadow: 0 22px 40px -14px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme='dark'] .bg-\[\#fdf3f2\],
+:root[data-theme='dark'] .bg-\[\#fdf1ef\],
+:root[data-theme='dark'] .hover\:bg-\[\#fdf3f2\]:hover {
+  background-color: rgba(230, 115, 105, 0.14);
+}
+
+:root[data-theme='dark'] .bg-\[\#f1f8f4\] {
+  background-color: rgba(88, 184, 130, 0.14);
+}
+
+:root[data-theme='dark'] .bg-\[\#fdf5e8\] {
+  background-color: rgba(224, 161, 69, 0.14);
 }
 
 @keyframes osFloatSlow {

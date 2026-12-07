@@ -33,3 +33,26 @@
   --shadow-soft: 0 12px 32px -12px rgba(31, 31, 35, 0.08);
   --shadow-card: 0 4px 16px -4px rgba(31, 31, 35, 0.06);
 }
+
+:root[data-theme='dark'] {
+  --os-ivory-50: #111114;
+  --os-beige-100: #1a1a1f;
+  --os-sand-200: #2e2a25;
+  --os-white: #18181d;
+
+  --os-charcoal-900: #f5efe6;
+  --os-charcoal-700: #dfd7cb;
+  --os-stone-600: #ada396;
+
+  --os-champagne-500: #d4b47a;
+  --os-champagne-700: #e2c48c;
+  --os-atelier-navy: #24344d;
+
+  --os-success: #58b882;
+  --os-warning: #e0a145;
+  --os-error: #e67369;
+  --os-info: #72a7d1;
+
+  --shadow-soft: 0 14px 36px -12px rgba(0, 0, 0, 0.58);
+  --shadow-card: 0 6px 20px -4px rgba(0, 0, 0, 0.45);
+}

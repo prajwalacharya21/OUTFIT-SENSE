@@ -1,5 +1,6 @@
-import { Heart, Lock, Package, ShoppingBag, Sparkles, User } from 'lucide-react';
+import { Heart, Lock, Moon, Package, ShoppingBag, Sparkles, Sun, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../lib/useTheme';
 
 const NAV_MODES = [
   { id: 'new-in', label: 'New In' },
@@ -17,6 +18,8 @@ export function StorefrontNavbar({
   onFilterWishlistOnly,
   wishlistOnly,
 }) {
+  const { isDark, toggleTheme } = useTheme();
+
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
       <div className="os-glass-surface mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-full px-4 py-2.5 sm:px-6">
@@ -113,6 +116,22 @@ export function StorefrontNavbar({
             <Lock className="h-3 w-3" aria-hidden="true" />
             <span className="hidden sm:inline">Admin</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-pressed={isDark}
+            aria-label={isDark ? 'Switch to Day theme' : 'Switch to Dark theme'}
+            title={isDark ? 'Switch to Day theme' : 'Switch to Dark theme'}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--os-sand-200)] bg-[var(--os-white)]/80 px-3 text-xs font-semibold text-[var(--os-charcoal-900)] transition-colors hover:border-[var(--os-champagne-500)]"
+          >
+            {isDark ? (
+              <Sun className="h-3.5 w-3.5 text-[var(--os-champagne-500)]" aria-hidden="true" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-[var(--os-champagne-700)]" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">{isDark ? 'Day' : 'Dark'}</span>
+          </button>
         </div>
       </div>
 
