@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Heart, Rotate3d, Search, ShoppingBag, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, Rotate3d, Search, ShoppingBag, SlidersHorizontal, Star } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatInr } from '../lib/format';
+import { getProductRatingSummary, saveQuickStarRating } from './productRatings';
 
 const CATEGORY_PILLS = [
   { slug: '', label: 'All Silhouettes' },
@@ -37,6 +38,20 @@ export function SpatialProductCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedSizeByProduct, setSelectedSizeByProduct] = useState({});
   const [addedProductId, setAddedProductId] = useState(null);
+  const [ratingsByProduct, setRatingsByProduct] = useState({});
+  const [hoverStar, setHoverStar] = useState(0);
+
+  function getRatingInfo(productId) {
+    return ratingsByProduct[productId] || getProductRatingSummary(productId);
+  }
+
+  function handleRateProduct(productId, stars) {
+    const summary = saveQuickStarRating(productId, stars);
+    setRatingsByProduct((prev) => ({
+      ...prev,
+      [productId]: summary,
+    }));
+  }
 
   const safeIndex = products.length > 0 ? Math.min(activeIndex, products.length - 1) : 0;
   const activeProduct = products[safeIndex] || null;
@@ -306,6 +321,57 @@ export function SpatialProductCarousel({
                         <span className="text-[11px] text-[var(--os-stone-600)]">{prod.fabric.name}</span>
                       )}
                     </div>
+
+                    {(() => {
+                      const ratingInfo = getRatingInfo(prod.id);
+                      const displayStars = isCenter && hoverStar > 0 ? hoverStar : ratingInfo.userRating || Math.round(ratingInfo.avgRating);
+                      return (
+                        <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--os-sand-200)]/70 pt-2">
+                          <div
+                            className="flex items-center gap-0.5"
+                            role={isCenter ? 'group' : undefined}
+                            aria-label={isCenter ? `Rate ${prod.title}` : undefined}
+                            onMouseLeave={() => isCenter && setHoverStar(0)}
+                          >
+                            {[1, 2, 3, 4, 5].map((starNum) => {
+                              const filled = starNum <= displayStars;
+                              return isCenter ? (
+                                <button
+                                  key={starNum}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRateProduct(prod.id, starNum);
+                                  }}
+                                  onMouseEnter={() => setHoverStar(starNum)}
+                                  aria-label={`Rate ${prod.title} ${starNum} ${starNum === 1 ? 'star' : 'stars'}`}
+                                  aria-pressed={ratingInfo.userRating === starNum}
+                                  className="rounded p-0.5 text-[var(--os-champagne-700)] transition-transform hover:scale-110"
+                                >
+                                  <Star
+                                    className={`h-3.5 w-3.5 ${filled ? 'fill-current' : ''}`}
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                              ) : (
+                                <Star
+                                  key={starNum}
+                                  className={`h-3 w-3 text-[var(--os-champagne-700)] ${filled ? 'fill-current' : 'opacity-40'}`}
+                                  aria-hidden="true"
+                                />
+                              );
+                            })}
+                          </div>
+                          <span className="text-[11px] font-medium text-[var(--os-stone-600)]">
+                            {ratingInfo.count > 0
+                              ? `${ratingInfo.avgRating} (${ratingInfo.count})`
+                              : isCenter
+                                ? 'Tap to rate'
+                                : 'No ratings'}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </article>
               );

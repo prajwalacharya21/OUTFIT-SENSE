@@ -123,4 +123,22 @@ describe('OUTFIT SENSE 3D Spatial Storefront & public SQL audit', () => {
     expect(document.documentElement.dataset.theme).toBe('day');
     expect(window.localStorage.getItem('os_theme')).toBe('day');
   });
+
+  it('allows users to give star ratings directly on the main storefront carousel', async () => {
+    render(
+      <MemoryRouter>
+        <StorefrontPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Curated Boutique Rack/i)).toBeInTheDocument();
+    });
+
+    const fourStarBtn = screen.getAllByRole('button', { name: /4 stars/i })[0];
+    fireEvent.click(fourStarBtn);
+
+    expect(fourStarBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('4 (1)')).toBeInTheDocument();
+  });
 });

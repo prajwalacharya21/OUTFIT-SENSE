@@ -26,6 +26,7 @@ import { fetchStorefrontProductDetail } from '../services/storefrontService';
 import { BagDrawer } from './BagDrawer';
 import { OrbitViewerModal } from './OrbitViewerModal';
 import { StorefrontNavbar } from './StorefrontNavbar';
+import { readProductReviews } from './productRatings';
 import { setBuyNowItem, useStorefrontState } from './useStorefrontState';
 
 const STANDARD_SIZE_GUIDE = [
@@ -43,15 +44,6 @@ const DESCRIPTION_TABS = [
   { id: 'fit', label: 'Size & Fit' },
   { id: 'shipping', label: 'Shipping & Returns' },
 ];
-
-function readProductReviews(productId) {
-  try {
-    const raw = window.localStorage.getItem(`os_reviews_${productId}`);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
 
 export function ProductDetailsPage() {
   const { id } = useParams();
